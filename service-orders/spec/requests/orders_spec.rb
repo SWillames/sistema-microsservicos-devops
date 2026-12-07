@@ -20,7 +20,7 @@ RSpec.describe "Orders API", type: :request do
   end
 
   describe "GET /orders/:id" do
-    it "retorna os detalhes do pedido quando encontrado)" do
+    it "retorna os detalhes do pedido quando encontrado" do
       order = Order.create!(item_name: "Headset", total_amount: 200.00)
       get "/orders/#{order.id}"
 
