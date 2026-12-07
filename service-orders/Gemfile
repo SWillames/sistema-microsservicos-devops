@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-gem "rails", "~> 8.0.0"
+gem "rails", "~> 8.1.0"
 gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
@@ -11,11 +11,10 @@ gem "bootsnap", require: false
 gem "json", "< 3"
 gem "kamal", require: false
 gem "thruster", require: false
-gem "image_processing", "~> 1.2"
 
 group :development, :test do
-  gem 'rspec-rails', '~> 7.0'
-  gem 'simplecov', '~> 0.22.0', require: false
+  gem "rspec-rails", "~> 7.0"
+  gem "simplecov", "~> 0.22.0", require: false
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
   gem "bundler-audit", require: false
   gem "brakeman", require: false

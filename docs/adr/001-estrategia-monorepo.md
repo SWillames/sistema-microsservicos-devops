@@ -1,5 +1,9 @@
 # 1. Adocao de Monorepo para a Jornada Pratica
 
+## Status
+
+Aceito
+
 ## Contexto
 
 O projeto é um laboratório para estudo prático de arquitetura de
