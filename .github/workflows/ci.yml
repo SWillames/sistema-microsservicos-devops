@@ -23,7 +23,7 @@ jobs:
     steps:
       # Passo 1: Baixa o codigo do repositorio na maquina do GitHub Actions
       - name: Checkout do Codigo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       # Passo 2: Valida se o arquivo docker-compose.yml possui sintaxe correta
       - name: Preparar variáveis de ambiente
@@ -43,7 +43,7 @@ jobs:
 
     steps:
       - name: Checkout do código
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Configurar Ruby
         uses: ruby/setup-ruby@v1
@@ -65,7 +65,7 @@ jobs:
 
     steps:
       - name: Checkout do código
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Configurar Ruby
         uses: ruby/setup-ruby@v1
@@ -112,7 +112,7 @@ jobs:
 
     steps:
       - name: Checkout do Codigo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Verificar secrets
         run: |
