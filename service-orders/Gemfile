@@ -5,7 +5,7 @@ gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
-gem "json", "< 3"
+gem "json", "< 4"
 
 group :development, :test do
   gem "rspec-rails", "~> 8.1"
