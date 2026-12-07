@@ -19,12 +19,35 @@ sistema-microsservicos-devops/
 │       └── ci.yml
 ├── docs/
 │   └── adr/
+│       ├── README.md
 │       └── 001-estrategia-monorepo.md
 ├── service-orders/
+├── .env.example
 ├── docker-compose.yml
 └── README.md
 ```
-A decisão pela utilização de monorepo está documentada nos ADRs do projeto.
+
+A decisão pela utilização de monorepo está documentada nos
+[ADRs](docs/adr/README.md) do projeto.
+
+## Como rodar localmente
+
+Pré-requisitos: Docker com Compose e a versão do Ruby indicada em
+`service-orders/.ruby-version`.
+
+```bash
+cp .env.example .env          # variáveis dos bancos de dados
+docker compose up -d          # sobe orders-db e payments-db
+
+cd service-orders
+bin/setup --skip-server       # instala as gems e prepara o banco
+bundle exec rspec             # roda os testes
+bin/dev                       # sobe a API em http://localhost:3000
+```
+
+Os valores de `.env.example` coincidem com os padrões de
+`service-orders/config/database.yml`, então nenhuma outra configuração é
+necessária. Detalhes do serviço em [`service-orders/README.md`](service-orders/README.md).
 
 ## Estado atual
 
@@ -33,46 +56,51 @@ uma API utilizando Ruby on Rails.
 
 Atualmente o serviço possui:
 
-- criação de pedidos;
-- listagem de pedidos;
-- consulta de pedido por identificador;
-- persistência em PostgreSQL;
+- criação, listagem e consulta de pedidos por identificador;
+- persistência em PostgreSQL, com constraints no banco (`NOT NULL` e
+  `total_amount > 0`);
 - validações das regras de domínio;
 - testes automatizados com RSpec;
-- cobertura de testes monitorada com SimpleCov;
-- cobertura mínima definida em 90%.
+- cobertura de testes monitorada com SimpleCov, com mínimo de 90%.
 
-No estado atual do projeto, a suíte possui **13 testes**, todos passando,
-e apresenta **100% de cobertura de linhas**.
+O **Payment Service** (Java e Spring Boot) ainda não foi implementado,
+embora o banco dele já exista no `docker-compose.yml`.
+
+Os números exatos de testes e de cobertura não ficam neste arquivo, porque
+mudam a cada commit. O relatório mais recente está nos artefatos da última
+execução da pipeline.
 
 ## Integração Contínua
 
-O projeto possui uma pipeline inicial utilizando GitHub Actions.
-
-A pipeline é executada automaticamente em:
+A pipeline usa GitHub Actions e é executada automaticamente em:
 
 - pushes para a branch `main`;
 - pull requests direcionados para a branch `main`.
 
-Atualmente a pipeline valida a configuração da infraestrutura definida no
-arquivo `docker-compose.yml`.
+Os jobs são independentes:
 
-Os testes automatizados e a validação da cobertura ainda são executados
-localmente.
+| Job | O que valida |
+| --- | ------------ |
+| Validar Estrutura e Infraestrutura | `docker compose config` usando o `.env.example` |
+| Testar Order Service | RSpec contra um PostgreSQL real, falhando se a cobertura ficar abaixo de 90% |
+| Order Service / Estilo | RuboCop (estilo omakase do Rails) |
+| Order Service / Segurança | Brakeman e bundler-audit |
 
-A próxima evolução da pipeline será incorporar a execução dos testes e
-utilizar a cobertura mínima de 90% como critério de qualidade para integração
-de código.
+Os testes usam os secrets `ORDERS_DB_USER` e `ORDERS_DB_PASSWORD` do
+repositório. Se algum estiver ausente, o job falha logo no início com uma
+mensagem explicando o motivo.
 
 ## Próximas etapas
 
 Entre as próximas evoluções previstas para o laboratório estão:
 
-- integrar os testes automatizados à pipeline de CI;
-- utilizar a cobertura mínima de testes como quality gate;
-- implementar o Payment Service utilizando Java e Spring Boot;
-- iniciar a comunicação entre os serviços;
-- evoluir a arquitetura conforme novos problemas e necessidades surgirem.
+- definir em ADR o contrato de integração entre Order Service e Payment Service;
+- implementar o Payment Service utilizando Java e Spring Boot, com banco
+  próprio e jobs de CI próprios;
+- iniciar a comunicação síncrona via HTTP/REST entre os serviços;
+- observar o comportamento diante de falhas e latência e, a partir dos
+  problemas encontrados, avaliar timeout, retry, circuit breaker e eventos;
+- executar na CI apenas os serviços que foram alterados.
 
-As decisões arquiteturais relevantes serão registradas em ADRs conforme
-o projeto evoluir.
+As decisões arquiteturais relevantes são registradas em ADRs conforme
+o projeto evolui.
