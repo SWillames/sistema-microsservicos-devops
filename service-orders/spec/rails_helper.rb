@@ -1,10 +1,10 @@
 require 'simplecov'
 
 SimpleCov.start 'rails' do
-  add_filter 'app/jobs/'
-  add_filter 'app/mailers/'
-  add_filter '/config/'
-  add_filter '/channels/'
+  skip "app/jobs/"
+  skip "app/mailers/"
+  skip "/config/"
+  skip "/channels/"
 
   minimum_coverage 90
 end
