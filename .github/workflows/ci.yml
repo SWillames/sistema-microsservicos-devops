@@ -146,3 +146,55 @@ jobs:
           name: cobertura-order-service
           path: service-orders/coverage
           if-no-files-found: ignore
+
+  testar-payment-service:
+    name: Testar Payment Service
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:15-alpine
+        env:
+          POSTGRES_USER: payments_ci
+          POSTGRES_PASSWORD: payments_ci_password
+          POSTGRES_DB: payments_db
+
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    defaults:
+      run:
+        working-directory: service-payments
+
+    env:
+      PAYMENTS_DB_NAME: payments_db
+      PAYMENTS_DB_USER: payments_ci
+      PAYMENTS_DB_PASSWORD: payments_ci_password
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v7
+
+      - name: Configurar Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Compilar e executar testes
+        run: ./mvnw --batch-mode verify
+
+      - name: Publicar relatórios de teste
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: relatorios-payment-service
+          path: service-payments/target/surefire-reports
+          if-no-files-found: ignore
