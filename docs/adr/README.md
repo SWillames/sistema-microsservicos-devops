@@ -9,6 +9,7 @@ a decisão possa ser revisitada no futuro com o mesmo contexto.
 | # | Título | Status |
 |---|--------|--------|
 | [001](001-estrategia-monorepo.md) | Adoção de monorepo para a jornada prática | Aceito |
+| [002](002-contrato-order-payment.md) | Contrato de integração entre Order Service e Payment Service | Aceito |
 
 ## Formato
 
