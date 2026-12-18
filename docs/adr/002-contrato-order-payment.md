@@ -63,6 +63,24 @@ ele deve aparecer nos experimentos de falha. Entre as mitigações a avaliar
 depois estão uma constraint única por `order_id` no Payment e um cabeçalho
 `Idempotency-Key`.
 
+**Resposta de sucesso.** `POST /payments` responde `201 Created`, com o corpo
+do exemplo acima: apenas `id`, `order_id`, `amount` e `status`. Um pagamento
+**rejeitado** também é uma resposta de sucesso (`201`, com `"status":
+"REJECTED"`). A rejeição é um resultado do negócio, não um erro de HTTP, e assim
+o Order consegue distinguir "pagamento recusado" de "requisição inválida".
+
+**Regra de aprovação (simulada).** O Payment aprova valores até **1000.00**
+(inclusive) e rejeita valores acima. A regra é determinística de propósito, para
+que testes e experimentos de falha sejam reproduzíveis.
+
+**Requisição inválida.** O Payment responde `422 Unprocessable Entity` quando o
+JSON é válido, mas os dados não atendem ao contrato: `order_id` falta ou não é
+positivo, ou `amount` falta, não é maior que zero ou não é uma string decimal com
+exatamente 2 casas. Por isso `"150.0"` e `"150"` são recusados. A recusa é
+proposital: ela expõe cedo o erro de formatação descrito acima, em vez de aceitá-lo
+em silêncio. Um corpo que não é JSON válido recebe `400 Bad Request`. O `422`
+segue o que o Order Service já faz para dados inválidos.
+
 ## Consequências
 
 - Os serviços continuam independentes: cada um evolui seu modelo, e a
