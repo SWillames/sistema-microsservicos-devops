@@ -41,6 +41,12 @@ public class PaymentControllerTest {
                 .content(body));   
     }
 
+    private ResultActions postJson(String json) throws Exception {
+    return mockMvc.perform(post("/payments")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json));
+    }
+
     @Test
     void aprovaPagamentoDentroDolimite() throws Exception {
         mockMvc.perform(post("/payments")
@@ -76,6 +82,21 @@ public class PaymentControllerTest {
     void rejeitaValorForaDoContrato(String amount) throws Exception {
         postPayment(10, amount)
                 .andExpect(status().isUnprocessableEntity());
+        assertEquals(0, repository.findAll().size());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+        "{\"amount\": \"150.00\"}",
+        "{\"order_id\": null, \"amount\": \"150.00\"}",
+        "{\"order_id\": 0, \"amount\": \"150.00\"}",
+        "{\"order_id\": -1, \"amount\": \"150.00\"}",
+        "{\"order_id\": 1}",
+        "{\"order_id\": 1, \"amount\": null}"
+    })
+    void rejeitaCamposAusentesOuInvalidos(String json) throws Exception {
+        postJson(json).andExpect(status().isUnprocessableEntity());
+
         assertEquals(0, repository.findAll().size());
     }
 
