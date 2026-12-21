@@ -100,4 +100,16 @@ public class PaymentControllerTest {
         assertEquals(0, repository.findAll().size());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "{\"order_id\": 1, \"amount\": \"150.00\"",
+            "isto não é json",
+            ""
+    })
+    void rejeitaCorpoQueNaoEJson(String corpo) throws Exception {
+        postJson(corpo).andExpect(status().isBadRequest());
+
+        assertEquals(0, repository.findAll().size());
+    }
+
 }
