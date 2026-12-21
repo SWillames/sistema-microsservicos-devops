@@ -11,6 +11,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.test.web.servlet.ResultActions;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -26,6 +27,15 @@ public class PaymentControllerTest {
         repository.deleteAll();
     }
 
+    private ResultActions postPayment(long orderId, String amount) throws Exception {
+        String body = """
+                {"order_id": %d, "amount": "%s"}
+                """.formatted(orderId, amount);
+        return mockMvc.perform(post("/payments")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));   
+    }
+
     @Test
     void aprovaPagamentoDentroDolimite() throws Exception {
         mockMvc.perform(post("/payments")
@@ -38,6 +48,22 @@ public class PaymentControllerTest {
                         .andExpect(jsonPath("$.order_id").value(1))
                         .andExpect(jsonPath("$.amount").value("150.00"))
                         .andExpect(jsonPath("$.status").value("APPROVED"));
+    }
+
+    @Test
+    void aprovaPagamentoNoLimiteExato() throws Exception {
+        postPayment(2, "1000.00")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.amount").value("1000.00"))
+                .andExpect(jsonPath("$.status").value("APPROVED"));
+    }
+
+    @Test
+    void rejeitaPagamentoAcimaDoLimite() throws Exception {
+        postPayment(3, "1000.01")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.amount").value("1000.01"))
+                .andExpect(jsonPath("$.status").value("REJECTED"));
     }
 
 }
