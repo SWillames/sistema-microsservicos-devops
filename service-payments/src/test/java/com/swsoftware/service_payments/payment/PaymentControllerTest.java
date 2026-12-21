@@ -9,9 +9,14 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.test.util.ExceptionCollector;
 import org.springframework.test.web.servlet.MockMvc;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.test.web.servlet.ResultActions;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -64,6 +69,14 @@ public class PaymentControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.amount").value("1000.01"))
                 .andExpect(jsonPath("$.status").value("REJECTED"));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"150.0", "150", "abc", "-10.00", "0.00", ""})
+    void rejeitaValorForaDoContrato(String amount) throws Exception {
+        postPayment(10, amount)
+                .andExpect(status().isUnprocessableEntity());
+        assertEquals(0, repository.findAll().size());
     }
 
 }

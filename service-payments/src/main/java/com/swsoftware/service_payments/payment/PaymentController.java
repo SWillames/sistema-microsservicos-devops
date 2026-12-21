@@ -9,6 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import jakarta.validation.Valid;
+
 @RestController
 @RequestMapping("/payments")
 public class PaymentController {
@@ -21,7 +23,7 @@ public class PaymentController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PaymentResponse create(@RequestBody CreatePaymentRequest request){
+    public PaymentResponse create(@Valid @RequestBody CreatePaymentRequest request){
         Payment payment = service.create(request.orderId(), new BigDecimal(request.amount()));
         return PaymentResponse.from(payment);
     }
