@@ -78,7 +78,7 @@ public class PaymentControllerTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"150.0", "150", "abc", "-10.00", "0.00", ""})
+    @ValueSource(strings = {"150.0", "150", "abc", "-10.00", "0.00", "", "10000000000.00"})
     void rejeitaValorForaDoContrato(String amount) throws Exception {
         postPayment(10, amount)
                 .andExpect(status().isUnprocessableEntity());
@@ -110,6 +110,12 @@ public class PaymentControllerTest {
         postJson(corpo).andExpect(status().isBadRequest());
 
         assertEquals(0, repository.findAll().size());
+    }
+    @Test
+    void aceitaValorNoMaximoSuportadoPeloBanco() throws Exception {
+        postPayment(1, "9999999999.99")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.status" ).value("REJECTED"));
     }
 
 }
