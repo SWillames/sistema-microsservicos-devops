@@ -76,10 +76,13 @@ que testes e experimentos de falha sejam reproduzíveis.
 **Requisição inválida.** O Payment responde `422 Unprocessable Entity` quando o
 JSON é válido, mas os dados não atendem ao contrato: `order_id` falta ou não é
 positivo, ou `amount` falta, não é maior que zero ou não é uma string decimal com
-exatamente 2 casas. Por isso `"150.0"` e `"150"` são recusados. A recusa é
+exatamente 2 casas ou tem mais de 10 dígitos inteiros. Por isso `"150.0"` e `"150"` são recusados. A recusa é
 proposital: ela expõe cedo o erro de formatação descrito acima, em vez de aceitá-lo
 em silêncio. Um corpo que não é JSON válido recebe `400 Bad Request`. O `422`
 segue o que o Order Service já faz para dados inválidos.
+O limite de 10 dígitos inteiros acompanha a coluna `NUMERIC(12,2)` do Payment
+(o maior valor aceito é `9999999999.99`). Sem ele, um valor maior passaria pela
+validação e falharia no banco com `500`.
 
 ## Consequências
 
